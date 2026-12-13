@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BNGUGMCC4717 — Interactive Mock Test</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;background:#f2f5fb;color:#182235;font-family:Arial,"Noto Sans Bengali",sans-serif}
+  .wrap{max-width:760px;margin:24px auto;padding:16px}
+  .card{background:#fff;border-radius:18px;padding:24px;box-shadow:0 8px 28px #15284a14}
+  h1{font-size:23px;margin:0 0 6px}
+  .sub{color:#64748b;margin:0 0 22px;font-size:14px}
+  .top{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:14px;flex-wrap:wrap}
+  .badge{background:#eef2ff;color:#3730a3;padding:8px 12px;border-radius:30px;font-weight:700;font-size:14px}
+  .score{background:#ecfdf5;color:#047857;padding:8px 12px;border-radius:30px;font-weight:700}
+  .bar{height:9px;background:#e8edf5;border-radius:20px;overflow:hidden;margin:12px 0 22px}
+  .fill{height:100%;width:0;background:#4f46e5;transition:width .25s}
+  .q{font-size:20px;line-height:1.65;margin:0 0 20px}
+  .options{display:grid;gap:11px}
+  button.option{width:100%;text-align:left;padding:14px 16px;border:2px solid #e2e8f0;border-radius:12px;background:#fff;font-size:16px;line-height:1.5;cursor:pointer;color:#182235}
+  button.option:hover:not(:disabled){border-color:#818cf8;background:#f8faff}
+  button.option:disabled{cursor:default;opacity:1}
+  button.option.correct{border-color:#16a34a;background:#ecfdf5;color:#166534;font-weight:700}
+  button.option.wrong{border-color:#dc2626;background:#fef2f2;color:#991b1b}
+  .feedback{display:none;margin-top:16px;padding:14px;border-radius:12px;line-height:1.55}
+  .feedback.good{display:block;background:#ecfdf5;color:#166534}
+  .feedback.bad{display:block;background:#fef2f2;color:#991b1b}
+  .actions{display:flex;justify-content:flex-end;margin-top:20px}
+  .primary{border:0;background:#4f46e5;color:#fff;padding:13px 22px;border-radius:11px;font-size:16px;font-weight:700;cursor:pointer}
+  .primary:disabled{background:#a5b4fc;cursor:not-allowed}
+  .result{text-align:center;padding:16px 4px}
+  .result h2{font-size:28px;margin:8px 0}
+  .big{font-size:48px;font-weight:800;color:#4f46e5;margin:14px 0}
+  .small{color:#64748b;line-height:1.7}
+  @media(max-width:520px){.card{padding:18px}.q{font-size:18px}h1{font-size:20px}button.option{font-size:15px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="card">
+    <h1>BNGUGMCC4717 — Interactive Mock Test</h1>
+    <p class="sub">Internal Assessment · মোট ২০টি প্রশ্ন · প্রতিটি প্রশ্নের মান ১</p>
+    <div id="quiz">
+      <div class="top">
+        <span class="badge" id="count">প্রশ্ন ১ / ২০</span>
+        <span class="score" id="score">স্কোর: ০</span>
+      </div>
+      <div class="bar"><div class="fill" id="progress"></div></div>
+      <p class="q" id="question"></p>
+      <div class="options" id="options"></div>
+      <div class="feedback" id="feedback"></div>
+      <div class="actions"><button class="primary" id="next" disabled>পরের প্রশ্ন</button></div>
+    </div>
+    <div id="result" class="result" hidden></div>
+  </div>
+</div>
+<script>
+const questions = [
+{q:"‘লিরিক্যাল ব্যালাডস’ (Lyrical Ballads) কে বা কারা রচনা করেছিলেন এবং এর প্রকাশকাল কবে?",o:["পি. বি. শেলি ও জন কিটস — ১৮০০ খ্রিস্টাব্দ","উইলিয়াম ওয়ার্ডসওয়ার্থ ও স্যামুয়েল টেলর কোলরিজ — ১৭৯৮ খ্রিস্টাব্দ","লর্ড বায়রন ও উইলিয়াম ব্লেক — ১৭৮৯ খ্রিস্টাব্দ","রবার্ট সাউদি ও টমাস গ্রে — ১৮০২ খ্রিস্টাব্দ"],a:1},
+{q:"‘কল্লোল’ পত্রিকার প্রকাশকাল কবে এবং এই পত্রিকার উল্লেখযোগ্য দুজন লেখক কারা?",o:["১৯১৪ খ্রিস্টাব্দ (১৩২১ বঙ্গাব্দ); প্রমথ চৌধুরী ও রবীন্দ্রনাথ ঠাকুর","১৯২৬ খ্রিস্টাব্দ (১৩৩৩ বঙ্গাব্দ); জীবনানন্দ দাশ ও সুধীন্দ্রনাথ দত্ত","১৯২৩ খ্রিস্টাব্দ (১৩৩০ বঙ্গাব্দ); কাজী নজরুল ইসলাম ও প্রেমেন্দ্র মিত্র","১৯৩২ খ্রিস্টাব্দ (১৩৩৯ বঙ্গাব্দ); বিষ্ণু দে ও সমর সেন"],a:2},
+{q:"অ্যারিস্টটলের ‘কাব্যতত্ত্ব’ (Poetics) গ্রন্থের প্রথম ও শেষ (২৬তম) অধ্যায়ের মূল বিষয়বস্তু কী?",o:["প্রথম: ট্রাজেডির সংজ্ঞা ও উপাদান; শেষ: কমেডির উদ্ভব ও বিকাশ","প্রথম: অনুকরণ ও শিল্পকলার শ্রেণিবিভাগ; শেষ: মহাকাব্য ও ট্রাজেডির তুলনামূলক শ্রেষ্ঠত্ব বিচার","প্রথম: কাহিনির ঐক্য ও গঠন; শেষ: কাব্যের ভাষা ও অলংকার","প্রথম: মহাকাব্যের বৈশিষ্ট্য; শেষ: ক্যাথারসিস বা ভাবমোক্ষণ তত্ত্ব"],a:1},
+{q:"অ্যারিস্টটলের ‘কাব্যতত্ত্ব’ (Poetics) গ্রন্থে ‘ক্যাথারসিস’ (Catharsis) শব্দটি কোন পরিচ্ছেদে উল্লেখ আছে?",o:["প্রথম পরিচ্ছেদে (Chapter I)","ষষ্ঠ পরিচ্ছেদে (Chapter VI)","ত্রয়োদশ পরিচ্ছেদে (Chapter XIII)","ষড়বিংশ পরিচ্ছেদে (Chapter XXVI)"],a:1},
+{q:"আচার্য ভামহের মতে কাব্যের সংজ্ঞা কী?",o:["রমণীয়ার্থ প্রতিপাদকঃ শব্দঃ কাব্যম্","শব্দার্থৌ সহিতৌ কাব্যম্","রীতিরাত্মা কাব্যস্য","বাক্যং রসাত্মকং কাব্যম্"],a:1},
+{q:"ভামহ রচিত ‘কাব্যালংকার’ গ্রন্থে কয়টি অর্থালংকার ও কয়টি শব্দালংকারের কথা বলা হয়েছে?",o:["৩২টি অর্থালংকার ও ৩টি শব্দালংকার","৩৬টি অর্থালংকার ও ৪টি শব্দালংকার","৩০টি অর্থালংকার ও ৫টি শব্দালংকার","৩৫টি অর্থালংকার ও ২টি শব্দালংকার"],a:0},
+{q:"আচার্য দণ্ডী রচিত অলংকারশাস্ত্র বিষয়ক গ্রন্থটির নাম কী এবং এতে কয়টি পরিচ্ছেদ আছে?",o:["কাব্যমীমাংসা; ১৮টি পরিচ্ছেদ","কাব্যাদর্শ; ৩টি পরিচ্ছেদ","কাব্যালংকার; ৬টি পরিচ্ছেদ","কাব্যপ্রকাশ; ১০টি পরিচ্ছেদ"],a:1},
+{q:"আচার্য দণ্ডী কোন অলংকারকে ‘আদি অলংকার’ বলেছেন এবং কয়টি গুণকে ‘বৈদর্ভমার্গের প্রাণ’ বলেছেন?",o:["অতিশয়োক্তি; ৮টি গুণ","উপমা; ৩টি গুণ","স্বভাবোক্তি; ১০টি গুণ","যমক; ১২টি গুণ"],a:2},
+{q:"“কাব্যং গ্রাহ্যম্ অলংকারাৎ” এবং “সৌন্দর্যম্ অলঙ্কারঃ”—এই সূত্র দুটির প্রবক্তা কে?",o:["আচার্য বামন","আচার্য দণ্ডী","আচার্য কুন্তক","আচার্য আনন্দবর্ধন"],a:0},
+{q:"আচার্য বামনের মতে কাব্যের আত্মা কী এবং তাঁর ‘কাব্যালঙ্কারসূত্রবৃত্তি’ কয়টি অধিকরণে বিভক্ত?",o:["ধ্বনি; ৪টি অধিকরণ","রস; ৬টি অধিকরণ","রীতি; ৫টি অধিকরণ","বক্রোক্তি; ৩টি অধিকরণ"],a:2},
+{q:"আচার্য বামন কোন রীতিকে ‘সমস্তগুণোপেতা’ বা সর্বগুণসমৃদ্ধ রীতি বলে শ্রেষ্ঠ মর্যাদা দিয়েছেন?",o:["গৌড়ী রীতি","পাঞ্চালী রীতি","বৈদর্ভী রীতি","লাটী রীতি"],a:2},
+{q:"বক্রোক্তিবাদের প্রবক্তা কুন্তক কোন অঞ্চলের আলংকারিক ছিলেন এবং তাঁর বিখ্যাত গ্রন্থটির নাম কী?",o:["মিথিলা; কাব্যমীমাংসা","কাশ্মীর; বক্রোক্তিজীবিতম্","বিদর্ভ; কাব্যাদর্শ","গৌড়; সাহিত্যদর্পণ"],a:1},
+{q:"কুন্তক ‘বক্রোক্তিজীবিতম্’ গ্রন্থে কয় প্রকার বক্রতার কথা বলেছেন?",o:["চার প্রকার","পাঁচ প্রকার","ছয় প্রকার","আট প্রকার"],a:2},
+{q:"নীচের কোন আলংকারিক এবং তাঁর উক্তির জোড়টি সঠিক নয়?",o:["ভামহ — ‘ন কান্তমপি নির্ভূষং বিভাতি বনিতামুখম্’","দণ্ডী — ‘ইষ্টার্থ সংবলিত পদাবলীই কাব্য’","বামন — ‘কাব্যশোভায়াঃ কর্তারো ধর্মা গুণাঃ’","কুন্তক — ‘সাদৃশ্য লক্ষণা বক্রোক্তি’"],a:3,ex:"‘সাদৃশ্য লক্ষণা বক্রোক্তি’ উক্তিটি বামনের; কুন্তকের উক্তি হলো ‘বক্রোক্তিরেব বৈদগ্ধ্যভঙ্গী ভণিতিরুচ্যতে’।"},
+{q:"‘ধ্বনিরাত্মা কাব্যস্য’—সূত্রটির প্রবক্তা কে এবং তাঁর রচিত গ্রন্থটির নাম কী?",o:["অভিনবগুপ্ত; লোচন","আনন্দবর্ধন; ধ্বন্যালোক","মম্মটভট্ট; কাব্যপ্রকাশ","জগন্নাথ; রসগঙ্গাধর"],a:1},
+{q:"ধ্বনিবাদীদের পূর্বে থাকা বস্তুবাদী আলংকারিকগণ ধ্বনিবাদীদের কথিত ‘অপূর্ববস্তু’ (ধ্বনি)-কে কিসের মধ্যে খুঁজে পেয়েছিলেন?",o:["ছন্দ ও মাত্রার মধ্যে","কাব্যের শোভা, গুণ ও অলংকারের মধ্যে","কবির জীবনদর্শনের মধ্যে","সমাজবাস্তবতার মধ্যে"],a:1},
+{q:"আচার্য ভামহের মতে কাব্যের সংজ্ঞা ‘শব্দার্থৌ সহিতৌ কাব্যম্’ ছাড়াও অলংকার প্রসঙ্গে তাঁর বিখ্যাত উক্তি কোনটি?",o:["কাব্যশোভায়াঃ কর্তারো ধর্মা গুণাঃ","ন কান্তমপি নির্ভূষং বিভাতি বনিতামুখম্","রীতিরাত্মা কাব্যস্য","রমণীয়ার্থ প্রতিপাদকঃ শব্দঃ কাব্যম্"],a:1},
+{q:"‘ইষ্টার্থ সংবলিত পদাবলীই কাব্য’ এবং ‘ইতি বৈদর্ভমার্গস্য প্রাণা দশগুণাঃ স্মৃতাঃ’—এই মন্তব্য দুটি কোন আলংকারিকের?",o:["আচার্য দণ্ডী","আচার্য বামন","আচার্য কুন্তক","আচার্য মম্মট"],a:0},
+{q:"‘বক্রোক্তিরেব বৈদগ্ধ্যভঙ্গী ভণিতিরুচ্যতে’—এই সংজ্ঞার্থটি কে দিয়েছেন?",o:["কুন্তক","আচার্য ভামহ","আচার্য আনন্দবর্ধন","আচার্য বামন"],a:0},
+{q:"ধ্বনিবাদ প্রতিষ্ঠার পূর্বে স্থিরীকৃত শব্দের তিনটি শক্তি (অভিধা, লক্ষণা ও তাৎপর্য) আসলে কোন অর্থকে প্রকাশ করে বলে ধ্বনিবাদীরা মনে করেন?",o:["প্রতীয়মানার্থকে","বাচ্যার্থকে","ব্যঙ্গ্যার্থকে","ধ্বন্যার্থকে"],a:1}
+];
+let index=0, score=0, answered=false;
+const $=id=>document.getElementById(id);
+function render(){
+  answered=false;
+  const item=questions[index];
+  $("count").textContent=`প্রশ্ন ${index+1} / ${questions.length}`;
+  $("score").textContent=`স্কোর: ${score}`;
+  $("progress").style.width=`${index/questions.length*100}%`;
+  $("question").textContent=`${index+1}. ${item.q}`;
+  $("options").innerHTML="";
+  $("feedback").className="feedback"; $("feedback").textContent="";
+  $("next").disabled=true;
+  $("next").textContent=index===questions.length-1?"ফলাফল দেখুন":"পরের প্রশ্ন";
+  item.o.forEach((option,i)=>{
+    const b=document.createElement("button");
+    b.className="option";
+    b.textContent=["ক) ","খ) ","গ) ","ঘ) "][i]+option;
+    b.onclick=()=>choose(i);
+    $("options").appendChild(b);
+  });
+}
+function choose(choice){
+  if(answered)return;
+  answered=true;
+  const item=questions[index], buttons=[...document.querySelectorAll(".option")];
+  buttons.forEach((b,i)=>{b.disabled=true;if(i===item.a)b.classList.add("correct");});
+  const fb=$("feedback");
+  if(choice===item.a){
+    score++; $("score").textContent=`স্কোর: ${score}`;
+    fb.className="feedback good"; fb.textContent="✓ সঠিক উত্তর! খুব ভালো করেছেন।";
+  }else{
+    buttons[choice].classList.add("wrong");
+    fb.className="feedback bad";
+    fb.textContent="✗ ভুল উত্তর। সঠিক উত্তর: "+["ক) ","খ) ","গ) ","ঘ) "][item.a]+item.o[item.a]+(item.ex?"। "+item.ex:"");
+  }
+  $("next").disabled=false;
+}
+$("next").onclick=()=>{
+  if(index<questions.length-1){index++;render();}
+  else showResult();
+};
+function showResult(){
+  $("quiz").hidden=true; $("result").hidden=false;
+  const percent=score/questions.length*100;
+  let message=percent>=80?"দারুণ ফলাফল! আপনার প্রস্তুতি খুব ভালো।":percent>=60?"ভালো হয়েছে। আরও একটু অনুশীলন করুন।":percent>=40?"চেষ্টা চালিয়ে যান—ভুল প্রশ্নগুলো আবার পড়ুন।":"আরও একবার মন দিয়ে পড়ে মক টেস্ট দিন।";
+  $("result").innerHTML=`<div class="badge">টেস্ট সম্পূর্ণ</div><h2>আপনার ফলাফল</h2><div class="big">${score} / ${questions.length}</div><p><b>${percent}%</b></p><p class="small">${message}<br>সঠিক উত্তর: ${score}টি · ভুল উত্তর: ${questions.length-score}টি</p><button class="primary" onclick="restart()">আবার টেস্ট দিন</button>`;
+  $("progress").style.width="100%";
+}
+function restart(){index=0;score=0;$("quiz").hidden=false;$("result").hidden=true;render();}
+render();
+</script>
+</body>
+</html>
